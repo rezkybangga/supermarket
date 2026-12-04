@@ -1,6 +1,8 @@
 <?php
-session_start();
-require 'config/db.php';
+require_once 'config/db.php';
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
 // 1. CEK LOGIN
 if (isset($_SESSION['user'])) {

@@ -4,8 +4,10 @@ error_reporting(E_ALL);
 ini_set('display_errors', 0);
 header('Content-Type: application/json');
 
-require 'config/db.php';
-session_start();
+require_once 'config/db.php';
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
 // ==========================================
 // 1. KONFIGURASI WHATSAPP OWNER

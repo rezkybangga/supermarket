@@ -1,7 +1,9 @@
 <?php
-// 1. Pastikan session dimulai paling atas
-session_start();
-require 'config/db.php';
+// 1. Load DB & session handler terlebih dahulu
+require_once 'config/db.php';
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
 /* =========================================
    VALIDASI USER
