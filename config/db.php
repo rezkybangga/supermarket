@@ -92,3 +92,5 @@ if (session_status() === PHP_SESSION_NONE) {
   session_set_save_handler($sessionHandler, true);
   session_start();
 }
+
+require_once __DIR__ . '/app_helpers.php';

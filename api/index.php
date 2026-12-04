@@ -32,6 +32,7 @@ $allowedRoutes = [
     'reset_data.php',
     'save_transaction.php',
     'set_shift.php',
+    'settings.php',
     'stock_history.php',
     'stock_in.php',
     'users.php',

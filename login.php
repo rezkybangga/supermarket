@@ -4,6 +4,8 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
+$appSettings = getAppSettings($pdo);
+
 // 1. CEK LOGIN
 if (isset($_SESSION['user'])) {
     if ($_SESSION['user']['role'] == 'kasir') {
@@ -37,6 +39,8 @@ if (isset($_POST['login'])) {
             'shift'    => null 
         ];
 
+        setFlash('success', 'Login Berhasil', 'Selamat datang, ' . $user['username'] . '!');
+
         // 4. REDIRECT SESUAI ROLE
         if ($user['role'] == 'kasir') {
             header("Location: set_shift.php");
@@ -47,6 +51,7 @@ if (isset($_POST['login'])) {
 
     } else {
         $error = true;
+        setFlash('error', 'Login Gagal', 'Username atau Password salah!');
     }
 }
 ?>
@@ -55,7 +60,7 @@ if (isset($_POST['login'])) {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Login | SUMBER BAROKAH</title>
+<title>Login | <?= htmlspecialchars($appSettings['login_store_name']) ?></title>
 
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22><path fill=%22%230f172a%22 d=%22M2.97 1.35A1 1 0 0 1 3.73 1h8.54a1 1 0 0 1 .76.35l2.609 3.044A1.5 1.5 0 0 1 16 5.37v.255a2.375 2.375 0 0 1-4.25 1.458A2.371 2.371 0 0 1 9.875 8 2.37 2.37 0 0 1 8 7.083 2.37 2.37 0 0 1 6.125 8a2.37 2.37 0 0 1-1.875-.917A2.375 2.375 0 0 1 0 5.625V5.37a1.5 1.5 0 0 1 .361-.976l2.61-3.045zm1.78 4.275a1.375 1.375 0 0 0 2.75 0 .5.5 0 0 1 1 0 1.375 1.375 0 0 0 2.75 0 .5.5 0 0 1 1 0 1.375 1.375 0 1 0 2.75 0V5.37a.5.5 0 0 0-.12-.325L12.27 2H3.73L1.12 5.045A.5.5 0 0 0 1 5.37v.255a1.375 1.375 0 0 0 2.75 0 .5.5 0 0 1 1 0zM1.5 8.5A.5.5 0 0 1 2 9v6h1v-5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v5h6V9a.5.5 0 0 1 1 0v6h1a.5.5 0 0 1-1 1H2a.5.5 0 0 1-1-1V9a.5.5 0 0 1 .5-.5z%22/></svg>">
 
@@ -153,8 +158,13 @@ if (isset($_POST['login'])) {
     </div>
 
     <div class="text-center mb-4">
-        <h4 class="fw-bolder text-dark mb-1">SUMBER BAROKAH</h4>
-        <small class="text-muted">Aplikasi Point of Sales (POS)</small>
+        <h4 class="fw-bolder text-dark mb-1"><?= htmlspecialchars($appSettings['login_store_name']) ?></h4>
+        <small class="text-muted d-block"><?= htmlspecialchars($appSettings['app_name']) ?></small>
+        <?php if (!empty($appSettings['store_address'])): ?>
+            <small class="text-secondary d-block mt-1" style="font-size: 0.78rem;">
+                <i class="bi bi-geo-alt me-1"></i><?= htmlspecialchars($appSettings['store_address']) ?>
+            </small>
+        <?php endif; ?>
     </div>
 
     <?php if($error): ?>
@@ -164,7 +174,7 @@ if (isset($_POST['login'])) {
         </div>
     <?php endif; ?>
 
-    <form method="post">
+    <form method="post" data-loading-text="Memverifikasi login...">
         <div class="mb-3">
             <label class="form-label text-secondary small fw-bold ms-1">Username</label>
             <div class="input-group">
@@ -187,7 +197,7 @@ if (isset($_POST['login'])) {
 
         <div class="text-center mt-4 pt-3 border-top">
             <small class="text-muted fw-semibold" style="font-size: 0.75rem;">
-                &copy; <?= date('Y') ?> POS System v.0.1 <br> 
+                &copy; <?= date('Y') ?> <?= htmlspecialchars($appSettings['app_name']) ?> <br> 
                 <span class="opacity-75 fw-normal">Dev: rezkybangga@gmail.com</span>
             </small>
         </div>
@@ -195,5 +205,6 @@ if (isset($_POST['login'])) {
 
 </div>
 
+<?php include 'partials/ui_feedback.php'; ?>
 </body>
 </html>

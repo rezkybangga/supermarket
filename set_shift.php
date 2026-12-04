@@ -39,24 +39,30 @@ if (isset($_POST['shift'])) {
     
     // Validasi input
     if (!in_array($_POST['shift'], ['pagi','sore'])) {
-        die('Shift tidak valid');
+        setFlash('error', 'Shift Tidak Valid', 'Silakan pilih shift kerja yang tersedia.');
+        header("Location: set_shift.php");
+        exit;
     }
 
     // SIMPAN KE SESSION
     $_SESSION['user']['shift'] = $_POST['shift'];
+    setFlash('success', 'Shift Aktif', 'Shift ' . strtoupper($_POST['shift']) . ' dipilih. Selamat bertugas!');
 
     // REDIRECT KE HALAMAN KASIR UTAMA (pos.php)
     header("Location: pos.php");
     exit;
 }
+
+$appSettings = getAppSettings($pdo);
 ?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Pilih Shift - POS Sembako</title>
+    <title>Pilih Shift - <?= htmlspecialchars($appSettings['app_name']) ?></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <style>
         body { background: #f0f2f5; font-family: system-ui, -apple-system, sans-serif; }
         .shift-container { min-height: 100vh; display: flex; align-items: center; justify-content: center; }
@@ -76,7 +82,7 @@ if (isset($_POST['shift'])) {
             <p class="text-muted small">Silakan pilih shift kerja Anda hari ini.</p>
         </div>
 
-        <form method="post">
+        <form method="post" data-loading-text="Menyiapkan kasir...">
             <div class="d-grid gap-3">
                 
                 <button name="shift" value="pagi" class="btn btn-primary btn-shift btn-pagi text-white">
@@ -93,12 +99,13 @@ if (isset($_POST['shift'])) {
         </form>
 
         <div class="text-center mt-4">
-            <a href="login.php" class="text-decoration-none text-muted small">
+            <a href="logout.php" class="text-decoration-none text-muted small">
                 ← Kembali / Logout
             </a>
         </div>
     </div>
 </div>
 
+<?php include 'partials/ui_feedback.php'; ?>
 </body>
 </html>

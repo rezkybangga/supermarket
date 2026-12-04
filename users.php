@@ -18,37 +18,56 @@ if(!in_array($_SESSION['user']['role'], ['admin','owner'])){ die('Akses ditolak'
    TAMBAH USER
 ===================== */
 if(isset($_POST['save'])){
-  $pdo->prepare("INSERT INTO users(username,email,role,password) VALUES(?,?,?,?)")
-      ->execute([ $_POST['username'], $_POST['email'], $_POST['role'], md5($_POST['password']) ]);
-  header("Location: users.php?success=add"); exit;
+  try {
+    $pdo->prepare("INSERT INTO users(username,email,role,password) VALUES(?,?,?,?)")
+        ->execute([ trim($_POST['username']), trim($_POST['email']), $_POST['role'], md5($_POST['password']) ]);
+    setFlash('success', 'User Ditambahkan', 'Akun user baru berhasil disimpan.');
+  } catch (Exception $e) {
+    setFlash('error', 'Gagal Menambah User', $e->getMessage());
+  }
+  header("Location: users.php"); exit;
 }
 
 /* =====================
    UPDATE USER
 ===================== */
 if(isset($_POST['update'])){
-  $password = !empty($_POST['password']) ? md5($_POST['password']) : $_POST['old_password']; // Keep old if empty
-  
-  // Note: For better security in production, update logic to ignore password field if empty
-  // But sticking to your logic structure:
-  $pdo->prepare("UPDATE users SET username=?, email=?, role=?, password=? WHERE id=?")
-      ->execute([ $_POST['username'], $_POST['email'], $_POST['role'], md5($_POST['password']), $_POST['id'] ]);
-  
-  header("Location: users.php?success=update"); exit;
+  try {
+    $password = !empty($_POST['password']) ? md5($_POST['password']) : ($_POST['old_password'] ?? '');
+    if ($password === '') {
+      $stmtOld = $pdo->prepare("SELECT password FROM users WHERE id=?");
+      $stmtOld->execute([$_POST['id']]);
+      $password = (string) $stmtOld->fetchColumn();
+    }
+    $pdo->prepare("UPDATE users SET username=?, email=?, role=?, password=? WHERE id=?")
+        ->execute([ trim($_POST['username']), trim($_POST['email']), $_POST['role'], $password, $_POST['id'] ]);
+    setFlash('success', 'User Diperbarui', 'Data akun user berhasil diperbarui.');
+  } catch (Exception $e) {
+    setFlash('error', 'Gagal Memperbarui User', $e->getMessage());
+  }
+  header("Location: users.php"); exit;
 }
 
 /* =====================
    HAPUS USER
 ===================== */
 if(isset($_GET['delete'])){
-  $check = $pdo->prepare("SELECT role FROM users WHERE id=?");
-  $check->execute([$_GET['delete']]);
-  $u = $check->fetch();
+  try {
+    $check = $pdo->prepare("SELECT role FROM users WHERE id=?");
+    $check->execute([$_GET['delete']]);
+    $u = $check->fetch();
 
-  if($u && $u['role'] === 'owner'){ die('Owner tidak boleh dihapus'); }
+    if($u && $u['role'] === 'owner'){
+      setFlash('error', 'Tidak Diizinkan', 'Akun Owner tidak boleh dihapus.');
+      header("Location: users.php"); exit;
+    }
 
-  $pdo->prepare("DELETE FROM users WHERE id=?")->execute([$_GET['delete']]);
-  header("Location: users.php?success=delete"); exit;
+    $pdo->prepare("DELETE FROM users WHERE id=?")->execute([$_GET['delete']]);
+    setFlash('success', 'User Dihapus', 'Akun user berhasil dihapus.');
+  } catch (Exception $e) {
+    setFlash('error', 'Gagal Menghapus User', $e->getMessage());
+  }
+  header("Location: users.php"); exit;
 }
 
 /* =====================
@@ -174,7 +193,8 @@ include 'partials/header.php';
 
                                     <?php if($d['role'] !== 'owner'): ?>
                                     <a href="?delete=<?= $d['id'] ?>" 
-                                       onclick="return confirm('Yakin ingin menghapus user <?= $d['username'] ?>?')" 
+                                       data-loading data-loading-text="Menghapus user..."
+                                       onclick="return confirm('Yakin ingin menghapus user <?= htmlspecialchars($d['username'], ENT_QUOTES) ?>?')" 
                                        class="btn btn-sm btn-light border text-danger"
                                        title="Hapus User">
                                         <i class="bi bi-trash"></i>

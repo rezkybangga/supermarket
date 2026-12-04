@@ -18,34 +18,37 @@ function autoBarcode(){
 
 /* ================= SIMPAN ================= */
 if(isset($_POST['save'])){
+  try {
+    $code = trim($_POST['code']);
+    if($code === '') $code = autoCode($pdo);
 
-  $code = trim($_POST['code']);
-  if($code === '') $code = autoCode($pdo);
+    $barcode = trim($_POST['barcode']);
+    if($barcode === '') $barcode = autoBarcode();
 
-  $barcode = trim($_POST['barcode']);
-  if($barcode === '') $barcode = autoBarcode($pdo); // typo fix: added $pdo if needed inside function, though rand doesn't need it.
+    $unit = $_POST['unit'] ?: 'pcs';
 
-  $unit = $_POST['unit'] ?: 'pcs';
+    $pdo->prepare("
+      INSERT INTO products
+      (code, barcode, name, unit, cost, price, wholesale_price, wholesale_qty, inventory)
+      VALUES (?,?,?,?,?,?,?,?,?)
+    ")->execute([
+      $code,
+      $barcode,
+      trim($_POST['name']),
+      $unit,
+      $_POST['cost'] ?? 0,
+      $_POST['price'],
+      $_POST['wholesale_price'] ?? 0,
+      $_POST['wholesale_qty'] ?? 0,
+      $_POST['inventory']
+    ]);
 
-  // Tambahkan wholesale_price dan wholesale_qty
-  $pdo->prepare("
-    INSERT INTO products
-    (code, barcode, name, unit, cost, price, wholesale_price, wholesale_qty, inventory)
-    VALUES (?,?,?,?,?,?,?,?,?)
-  ")->execute([
-    $code,
-    $barcode,
-    $_POST['name'],
-    $unit,
-    $_POST['cost'] ?? 0,
-    $_POST['price'],
-    $_POST['wholesale_price'] ?? 0, // Harga Grosir
-    $_POST['wholesale_qty'] ?? 0,   // Min Qty Grosir
-    $_POST['inventory']
-  ]);
-
-  header("Location: products.php?success=1");
-  exit;
+    setFlash('success', 'Produk Ditambahkan', 'Produk "' . trim($_POST['name']) . '" berhasil disimpan.');
+    header("Location: products.php");
+    exit;
+  } catch (Exception $e) {
+    setFlash('error', 'Gagal Menambah Produk', 'Kode atau barcode mungkin sudah digunakan. (' . $e->getMessage() . ')');
+  }
 }
 
 include 'partials/header.php';

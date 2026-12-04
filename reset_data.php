@@ -47,6 +47,7 @@ if (isset($_POST['confirm_reset'])) {
             $pdo->exec("SET FOREIGN_KEY_CHECKS = 1");
 
             $pdo->commit();
+            setFlash('success', 'Reset Data Berhasil', 'Semua data transaksi, produk, dan stok telah dibersihkan total.');
             $message = "
             <div class='alert alert-success d-flex align-items-center mb-4 border-0 shadow-sm'>
                 <i class='bi bi-check-circle-fill fs-4 me-3'></i>
@@ -54,10 +55,12 @@ if (isset($_POST['confirm_reset'])) {
             </div>";
         } catch (Exception $e) {
             $pdo->rollBack();
+            setFlash('error', 'Reset Data Gagal', $e->getMessage());
             $message = "<div class='alert alert-danger'>❌ Gagal reset: " . $e->getMessage() . "</div>";
         }
 
     } else {
+        setFlash('error', 'Reset Data Gagal', 'Password Admin yang Anda masukkan salah.');
         $message = "
         <div class='alert alert-danger d-flex align-items-center mb-4 border-0 shadow-sm'>
             <i class='bi bi-x-circle-fill fs-4 me-3'></i>

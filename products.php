@@ -146,6 +146,7 @@ include 'partials/header.php';
                                 </a>
 
                                 <a href="product_delete.php?id=<?= $p['id'] ?>" 
+                                   data-loading data-loading-text="Menghapus produk..."
                                    onclick="return confirm('Yakin hapus produk ini?')" 
                                    class="btn btn-sm btn-danger" title="Hapus">
                                     <i class="bi bi-trash"></i>

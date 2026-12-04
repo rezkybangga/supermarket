@@ -1,9 +1,18 @@
+<?php
+require_once __DIR__ . '/../config/db.php';
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
+
+$appSettings = getAppSettings($pdo);
+$role = $_SESSION['user']['role'] ?? '';
+$username = $_SESSION['user']['username'] ?? 'User';
+$isFullAccess = ($role === 'admin' || $role === 'owner');
+?>
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>POS SUMBER BAROKAH v.0.1</title>
+  <title><?= htmlspecialchars($appSettings['app_name']) ?> | <?= htmlspecialchars($appSettings['sidebar_store_name']) ?></title>
 
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22><path fill=%22%230f172a%22 d=%22M2.97 1.35A1 1 0 0 1 3.73 1h8.54a1 1 0 0 1 .76.35l2.609 3.044A1.5 1.5 0 0 1 16 5.37v.255a2.375 2.375 0 0 1-4.25 1.458A2.371 2.371 0 0 1 9.875 8 2.37 2.37 0 0 1 8 7.083 2.37 2.37 0 0 1 6.125 8a2.37 2.37 0 0 1-1.875-.917A2.375 2.375 0 0 1 0 5.625V5.37a1.5 1.5 0 0 1 .361-.976l2.61-3.045zm1.78 4.275a1.375 1.375 0 0 0 2.75 0 .5.5 0 0 1 1 0 1.375 1.375 0 0 0 2.75 0 .5.5 0 0 1 1 0 1.375 1.375 0 1 0 2.75 0V5.37a.5.5 0 0 0-.12-.325L12.27 2H3.73L1.12 5.045A.5.5 0 0 0 1 5.37v.255a1.375 1.375 0 0 0 2.75 0 .5.5 0 0 1 1 0zM1.5 8.5A.5.5 0 0 1 2 9v6h1v-5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v5h6V9a.5.5 0 0 1 1 0v6h1a.5.5 0 0 1-1 1H2a.5.5 0 0 1-1-1V9a.5.5 0 0 1 .5-.5z%22/></svg>">
 
@@ -76,6 +85,32 @@
     }
     .sidebar .nav-link.active i { color: #fff; }
 
+    /* Sidebar Store Header */
+    .sidebar-store-box {
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid #1e293b;
+        border-radius: 10px;
+        padding: 12px 14px;
+        margin: 0 4px 12px;
+    }
+    .sidebar-store-name {
+        color: #ffffff;
+        font-weight: 800;
+        font-size: 0.95rem;
+        line-height: 1.25;
+    }
+    .sidebar-app-name {
+        color: #60a5fa;
+        font-size: 0.72rem;
+        font-weight: 600;
+    }
+    .sidebar-store-addr {
+        color: #94a3b8;
+        font-size: 0.72rem;
+        margin-top: 4px;
+        line-height: 1.3;
+    }
+
     /* Sidebar Labels */
     .sidebar-label {
         font-size: 0.7rem;
@@ -114,20 +149,13 @@
 
 <body>
 
-<?php
-if (session_status() === PHP_SESSION_NONE) { session_start(); }
-
-$role = $_SESSION['user']['role'] ?? '';
-$username = $_SESSION['user']['username'] ?? 'User';
-$isFullAccess = ($role === 'admin' || $role === 'owner');
-?>
-
 <nav class="navbar navbar-expand-lg sticky-top">
   <div class="container-fluid px-4">
     
-    <a class="navbar-brand d-flex align-items-center" href="#">
-        <i class="bi bi-box-seam-fill me-2 text-primary"></i> 
-        <span class="text-white">SUMBER BAROKAH</span>
+    <a class="navbar-brand d-flex align-items-center gap-2" href="index.php">
+        <i class="bi bi-box-seam-fill text-primary"></i> 
+        <span class="text-white"><?= htmlspecialchars($appSettings['sidebar_store_name']) ?></span>
+        <small class="text-secondary fw-normal d-none d-lg-inline" style="font-size: 0.72rem;">• <?= htmlspecialchars($appSettings['app_name']) ?></small>
     </a>
 
     <div class="d-flex align-items-center gap-3">
@@ -157,6 +185,17 @@ $isFullAccess = ($role === 'admin' || $role === 'owner');
   <div class="row">
 
     <div class="col-md-2 sidebar d-none d-md-block py-3">
+      <div class="sidebar-store-box">
+        <div class="sidebar-store-name">
+          <i class="bi bi-shop me-1 text-primary"></i> <?= htmlspecialchars($appSettings['sidebar_store_name']) ?>
+        </div>
+        <div class="sidebar-app-name mt-1"><?= htmlspecialchars($appSettings['app_name']) ?></div>
+        <?php if(!empty($appSettings['store_address'])): ?>
+          <div class="sidebar-store-addr">
+            <i class="bi bi-geo-alt me-1"></i><?= htmlspecialchars($appSettings['store_address']) ?>
+          </div>
+        <?php endif; ?>
+      </div>
       <ul class="nav flex-column">
         
         <?php if($isFullAccess): ?>
@@ -231,6 +270,14 @@ $isFullAccess = ($role === 'admin' || $role === 'owner');
             <li class="nav-item">
                 <a class="nav-link <?= basename($_SERVER['PHP_SELF'])=='reset_data.php'?'active':'' ?>" href="reset_data.php">
                     <i class="bi bi-arrow-counterclockwise"></i> Reset Data
+                </a>
+            </li>
+
+            <div class="sidebar-label">Sistem</div>
+
+            <li class="nav-item">
+                <a class="nav-link <?= basename($_SERVER['PHP_SELF'])=='settings.php'?'active':'' ?>" href="settings.php">
+                    <i class="bi bi-gear-fill"></i> Pengaturan
                 </a>
             </li>
         <?php endif; ?>

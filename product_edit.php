@@ -11,32 +11,41 @@ $stmt = $pdo->prepare("SELECT * FROM products WHERE id=?");
 $stmt->execute([$id]);
 $product = $stmt->fetch(PDO::FETCH_ASSOC);
 
-if(!$product) die('Produk tidak ditemukan');
+if(!$product) {
+  setFlash('error', 'Produk Tidak Ditemukan', 'Data produk tidak tersedia.');
+  header("Location: products.php");
+  exit;
+}
 
 /* ================= UPDATE ================= */
 if(isset($_POST['update'])){
-  $unit    = $_POST['unit'] ?: 'pcs';
-  $barcode = trim($_POST['barcode']);
+  try {
+    $unit    = $_POST['unit'] ?: 'pcs';
+    $barcode = trim($_POST['barcode']);
 
-  $pdo->prepare("
-    UPDATE products SET
-      code = ?, barcode = ?, name = ?, unit = ?,
-      cost = ?, price = ?, 
-      wholesale_price = ?, wholesale_qty = ?,
-      inventory = ?
-    WHERE id = ?
-  ")->execute([
-    $_POST['code'], $barcode, $_POST['name'], $unit,
-    $_POST['cost'] ?? 0, 
-    $_POST['price'],
-    $_POST['wholesale_price'] ?? 0,
-    $_POST['wholesale_qty'] ?? 0,
-    $_POST['inventory'],
-    $id
-  ]);
+    $pdo->prepare("
+      UPDATE products SET
+        code = ?, barcode = ?, name = ?, unit = ?,
+        cost = ?, price = ?, 
+        wholesale_price = ?, wholesale_qty = ?,
+        inventory = ?
+      WHERE id = ?
+    ")->execute([
+      trim($_POST['code']), $barcode, trim($_POST['name']), $unit,
+      $_POST['cost'] ?? 0, 
+      $_POST['price'],
+      $_POST['wholesale_price'] ?? 0,
+      $_POST['wholesale_qty'] ?? 0,
+      $_POST['inventory'],
+      $id
+    ]);
 
-  header("Location: products.php?updated=1");
-  exit;
+    setFlash('success', 'Produk Diperbarui', 'Perubahan produk "' . trim($_POST['name']) . '" berhasil disimpan.');
+    header("Location: products.php");
+    exit;
+  } catch (Exception $e) {
+    setFlash('error', 'Gagal Memperbarui Produk', $e->getMessage());
+  }
 }
 
 include 'partials/header.php';

@@ -241,11 +241,12 @@ $products = $pdo->query("
 
     // --- 2. TAMBAH ITEM ---
     function addItem(p){
-        if(!p) return alert('Data barang tidak valid!');
+        if(!p) { showNotify('error', 'Data Tidak Valid', 'Data barang tidak valid!'); return; }
         if(!cart[p.id]) { cart[p.id] = { ...p, qty: 0, use_wholesale: false }; }
         
         if(cart[p.id].qty + 1 > p.stock_db) {
-            return alert('⚠️ Stok Habis! Sisa: ' + p.stock_db);
+            showNotify('warning', 'Stok Habis', 'Stok tersisa hanya ' + p.stock_db + '.');
+            return;
         }
         
         cart[p.id].qty++; 
@@ -274,7 +275,7 @@ $products = $pdo->query("
         if(e.key === 'Enter'){
             let code = scanInput.value.trim();
             if(!code) return;
-            if(!products[code]) return alert('Barang tidak ditemukan!');
+            if(!products[code]) { showNotify('error', 'Tidak Ditemukan', 'Barang dengan barcode tersebut tidak ditemukan.'); return; }
             addItem(products[code]);
         }
     };
@@ -337,7 +338,7 @@ $products = $pdo->query("
     function updateQty(id, val){
         val = parseInt(val); let item = cart[id];
         if(val < 1) { render(); return; }
-        if(val > item.stock_db) { alert('Stok tidak cukup'); item.qty = item.stock_db; } else { item.qty = val; }
+        if(val > item.stock_db) { showNotify('warning', 'Stok Terbatas', 'Stok tidak cukup, disesuaikan ke maksimal (' + item.stock_db + ').'); item.qty = item.stock_db; } else { item.qty = val; }
         lastAddedId = id; 
         checkAutoWholesale(item);
         render();
@@ -400,14 +401,22 @@ $products = $pdo->query("
     }
 
     function processTransaction() {
-        if (totalPay === 0) return alert('Keranjang kosong!');
+        if (totalPay === 0) {
+            showNotify('warning', 'Keranjang Kosong', 'Tambahkan produk terlebih dahulu sebelum membayar.');
+            return;
+        }
         let payAmount = document.getElementById('payAmount').value;
         let payMethod = document.getElementById('payMethod').value;
         let bayar = parseInt(payAmount) || 0;
-        if (payMethod === 'TUNAI' && bayar < totalPay) return alert('Uang kurang!');
+        if (payMethod === 'TUNAI' && bayar < totalPay) {
+            showNotify('error', 'Pembayaran Kurang', 'Nominal uang bayar masih kurang dari total belanja.');
+            return;
+        }
 
         let btnPay = document.getElementById('btnPay');
-        btnPay.disabled = true; btnPay.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Menyimpan...';
+        btnPay.disabled = true;
+        btnPay.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Menyimpan...';
+        showLoading('Menyimpan transaksi...');
 
         let itemsToSend = Object.values(cart).map(i => ({ 
             id: i.id, qty: i.qty, price: i.use_wholesale ? i.wholesale_price : i.price 
@@ -422,17 +431,30 @@ $products = $pdo->query("
         })
         .then(r => r.json())
         .then(res => {
-            if (!res.success) { alert('Gagal: ' + res.error); location.reload(); return; }
+            hideLoading();
+            if (!res.success) {
+                btnPay.disabled = false;
+                btnPay.innerHTML = '<i class="bi bi-printer-fill me-2"></i> BAYAR & CETAK (ENTER)';
+                showNotify('error', 'Transaksi Gagal', res.error || 'Gagal menyimpan transaksi.');
+                return;
+            }
             lastInvoiceId = res.invoice_id;
             document.getElementById('step1_pay').classList.add('d-none');
             document.getElementById('step2_print').classList.remove('d-none');
             
             let kembali = Math.max(bayar - totalPay, 0);
             document.getElementById('finalChange').innerText = "Rp " + kembali.toLocaleString('id-ID');
-            
+
+            showNotify('success', 'Transaksi Berhasil!', 'Transaksi #' + res.invoice_id + ' tersimpan. Menyiapkan struk...');
             printStruk();
         })
-        .catch(err => { console.error(err); alert('Koneksi Error'); location.reload(); });
+        .catch(err => {
+            console.error(err);
+            hideLoading();
+            btnPay.disabled = false;
+            btnPay.innerHTML = '<i class="bi bi-check-circle-fill me-2"></i> BAYAR & CETAK';
+            showNotify('error', 'Koneksi Error', 'Gagal terhubung ke server. Silakan coba lagi.');
+        });
     }
 
     function printStruk() {
@@ -463,7 +485,7 @@ $products = $pdo->query("
             let keys = Object.keys(cart);
             let lastKey = keys[keys.length-1];
             document.getElementById('qty-' + lastKey).focus();
-        } else { alert('Belum ada barang'); }
+        } else { showNotify('warning', 'Keranjang Kosong', 'Belum ada barang di keranjang.'); }
     }
 
     function toggleGrosirLastItem() {
@@ -472,7 +494,7 @@ $products = $pdo->query("
             if(!chk.disabled) {
                 chk.checked = !chk.checked;
                 toggleWholesale(lastAddedId);
-            } else { alert('Barang ini tidak ada harga grosir'); }
+            } else { showNotify('info', 'Info Grosir', 'Barang ini tidak memiliki harga grosir.'); }
         }
     }
 

@@ -36,6 +36,7 @@ $items->execute([$id]);
 
 // 3. AMBIL NAMA USER YANG LOGIN SEKARANG (Pencetak Struk)
 $printerName = $_SESSION['user']['username'] ?? 'Admin';
+$appSettings = getAppSettings($pdo);
 
 ?>
 <!DOCTYPE html>
@@ -109,9 +110,8 @@ $printerName = $_SESSION['user']['username'] ?? 'Admin';
 <body onload="window.print()">
 
     <div class="center">
-        <div class="bold" style="font-size: 12px;">SUMBER BAROKAH</div>
-        Jl. Kenanga No.6<br>
-        Jember - Jawa Timur
+        <div class="bold" style="font-size: 12px;"><?= htmlspecialchars($appSettings['login_store_name']) ?></div>
+        <?= nl2br(htmlspecialchars($appSettings['store_address'])) ?>
     </div>
     
     <div class="double-line"></div>
@@ -180,7 +180,7 @@ $printerName = $_SESSION['user']['username'] ?? 'Admin';
         TIDAK DAPAT DITUKAR/DIKEMBALIKAN<br>
         <br>
         LAYANAN KONSUMEN<br>
-        WA: 0812-3456-7890
+        WA: <?= htmlspecialchars($appSettings['store_phone'] ?: '0812-3456-7890') ?>
     </div>
 
     <div class="footer-space"></div>

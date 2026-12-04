@@ -6,25 +6,40 @@ if(!isset($_SESSION['user'])){ header("Location: login.php"); exit; }
    TAMBAH CATEGORY
 ===================== */
 if(isset($_POST['save'])){
-  $pdo->prepare("INSERT INTO categories(name) VALUES(?)")->execute([$_POST['name']]);
-  header("Location: categories.php?success=add"); exit;
+  try {
+    $pdo->prepare("INSERT INTO categories(name) VALUES(?)")->execute([trim($_POST['name'])]);
+    setFlash('success', 'Kategori Ditambahkan', 'Kategori baru berhasil disimpan.');
+  } catch (Exception $e) {
+    setFlash('error', 'Gagal Menambah Kategori', $e->getMessage());
+  }
+  header("Location: categories.php"); exit;
 }
 
 /* =====================
    UPDATE CATEGORY
 ===================== */
 if(isset($_POST['update'])){
-  $pdo->prepare("UPDATE categories SET name=? WHERE id=?")
-      ->execute([ $_POST['name'], $_POST['id'] ]);
-  header("Location: categories.php?success=update"); exit;
+  try {
+    $pdo->prepare("UPDATE categories SET name=? WHERE id=?")
+        ->execute([ trim($_POST['name']), $_POST['id'] ]);
+    setFlash('success', 'Kategori Diperbarui', 'Perubahan kategori berhasil disimpan.');
+  } catch (Exception $e) {
+    setFlash('error', 'Gagal Memperbarui Kategori', $e->getMessage());
+  }
+  header("Location: categories.php"); exit;
 }
 
 /* =====================
    HAPUS CATEGORY
 ===================== */
 if(isset($_GET['delete'])){
-  $pdo->prepare("DELETE FROM categories WHERE id=?")->execute([$_GET['delete']]);
-  header("Location: categories.php?success=delete"); exit;
+  try {
+    $pdo->prepare("DELETE FROM categories WHERE id=?")->execute([$_GET['delete']]);
+    setFlash('success', 'Kategori Dihapus', 'Kategori berhasil dihapus.');
+  } catch (Exception $e) {
+    setFlash('error', 'Gagal Menghapus Kategori', $e->getMessage());
+  }
+  header("Location: categories.php"); exit;
 }
 
 /* =====================
@@ -95,7 +110,8 @@ include 'partials/header.php';
                                     </button>
 
                                     <a href="?delete=<?= $d['id'] ?>" 
-                                       onclick="return confirm('Yakin ingin menghapus kategori <?= $d['name'] ?>?')" 
+                                       data-loading data-loading-text="Menghapus kategori..."
+                                       onclick="return confirm('Yakin ingin menghapus kategori <?= htmlspecialchars($d['name'], ENT_QUOTES) ?>?')" 
                                        class="btn btn-sm btn-light border text-danger"
                                        title="Hapus Kategori">
                                         <i class="bi bi-trash"></i>

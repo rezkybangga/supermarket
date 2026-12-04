@@ -6,26 +6,41 @@ if(!isset($_SESSION['user'])){ header("Location: login.php"); exit; }
    TAMBAH CUSTOMER
 ===================== */
 if(isset($_POST['save'])){
-  $pdo->prepare("INSERT INTO customers(name,phone,address) VALUES(?,?,?)")
-      ->execute([ $_POST['name'], $_POST['phone'], $_POST['address'] ]);
-  header("Location: customers.php?success=add"); exit;
+  try {
+    $pdo->prepare("INSERT INTO customers(name,phone,address) VALUES(?,?,?)")
+        ->execute([ trim($_POST['name']), trim($_POST['phone']), trim($_POST['address']) ]);
+    setFlash('success', 'Pelanggan Ditambahkan', 'Data pelanggan baru berhasil disimpan.');
+  } catch (Exception $e) {
+    setFlash('error', 'Gagal Menambah Pelanggan', $e->getMessage());
+  }
+  header("Location: customers.php"); exit;
 }
 
 /* =====================
    UPDATE CUSTOMER
 ===================== */
 if(isset($_POST['update'])){
-  $pdo->prepare("UPDATE customers SET name=?, phone=?, address=? WHERE id=?")
-      ->execute([ $_POST['name'], $_POST['phone'], $_POST['address'], $_POST['id'] ]);
-  header("Location: customers.php?success=update"); exit;
+  try {
+    $pdo->prepare("UPDATE customers SET name=?, phone=?, address=? WHERE id=?")
+        ->execute([ trim($_POST['name']), trim($_POST['phone']), trim($_POST['address']), $_POST['id'] ]);
+    setFlash('success', 'Pelanggan Diperbarui', 'Data pelanggan berhasil diperbarui.');
+  } catch (Exception $e) {
+    setFlash('error', 'Gagal Memperbarui Pelanggan', $e->getMessage());
+  }
+  header("Location: customers.php"); exit;
 }
 
 /* =====================
    HAPUS CUSTOMER
 ===================== */
 if(isset($_GET['delete'])){
-  $pdo->prepare("DELETE FROM customers WHERE id=?")->execute([$_GET['delete']]);
-  header("Location: customers.php?success=delete"); exit;
+  try {
+    $pdo->prepare("DELETE FROM customers WHERE id=?")->execute([$_GET['delete']]);
+    setFlash('success', 'Pelanggan Dihapus', 'Data pelanggan berhasil dihapus.');
+  } catch (Exception $e) {
+    setFlash('error', 'Gagal Menghapus Pelanggan', $e->getMessage());
+  }
+  header("Location: customers.php"); exit;
 }
 
 /* =====================
@@ -123,7 +138,8 @@ include 'partials/header.php';
                                     </button>
 
                                     <a href="?delete=<?= $d['id'] ?>" 
-                                       onclick="return confirm('Yakin ingin menghapus pelanggan <?= $d['name'] ?>?')" 
+                                       data-loading data-loading-text="Menghapus pelanggan..."
+                                       onclick="return confirm('Yakin ingin menghapus pelanggan <?= htmlspecialchars($d['name'], ENT_QUOTES) ?>?')" 
                                        class="btn btn-sm btn-light border text-danger"
                                        title="Hapus Data">
                                         <i class="bi bi-trash"></i>

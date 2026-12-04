@@ -17,31 +17,45 @@ if(isset($_POST['save_stock'])){
 
   $product_id = $_POST['product_id'];
   $qty        = (int)$_POST['qty'];
-  $note       = $_POST['note'];
+  $note       = trim($_POST['note'] ?? '');
 
   if($qty <= 0){
-    die('Qty tidak valid');
+    setFlash('error', 'Input Tidak Valid', 'Jumlah stok masuk harus lebih dari 0.');
+    header("Location: stock_in.php");
+    exit;
   }
 
-  // Tambah Stok Produk
-  $pdo->prepare("
-    UPDATE products 
-    SET inventory = inventory + ?
-    WHERE id = ?
-  ")->execute([$qty, $product_id]);
+  try {
+    $pdo->beginTransaction();
 
-  // Simpan Log History
-  $pdo->prepare("
-    INSERT INTO stock_logs(product_id, qty, type, note, created_at)
-    VALUES(?, ?, ?, ?, NOW())
-  ")->execute([
-    $product_id,
-    $qty,
-    'IN',
-    $note
-  ]);
+    // Tambah Stok Produk
+    $pdo->prepare("
+      UPDATE products 
+      SET inventory = inventory + ?
+      WHERE id = ?
+    ")->execute([$qty, $product_id]);
 
-  header("Location: stock_in.php?success=1");
+    // Simpan Log History
+    $pdo->prepare("
+      INSERT INTO stock_logs(product_id, qty, type, note, created_at)
+      VALUES(?, ?, ?, ?, NOW())
+    ")->execute([
+      $product_id,
+      $qty,
+      'IN',
+      $note
+    ]);
+
+    $pdo->commit();
+    setFlash('success', 'Stok Masuk Berhasil', "Sebanyak {$qty} unit stok berhasil ditambahkan.");
+  } catch (Exception $e) {
+    if ($pdo->inTransaction()) {
+      $pdo->rollBack();
+    }
+    setFlash('error', 'Gagal Menambah Stok', $e->getMessage());
+  }
+
+  header("Location: stock_in.php");
   exit;
 }
 
