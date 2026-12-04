@@ -54,8 +54,9 @@ $recentTx = $pdo->prepare("SELECT * FROM invoices WHERE DATE(created_at) = ? ORD
 $recentTx->execute([$today]);
 $transactions = $recentTx->fetchAll();
 
-/* 7. STOK MENIPIS (<= 5) */
-$lowStock = $pdo->query("SELECT name, inventory, unit FROM products WHERE inventory <= 5 ORDER BY inventory ASC")->fetchAll();
+/* 7. STOK MENIPIS (<= 5) - Tampilkan maksimal 5 di Dashboard */
+$totalLowStock = (int) $pdo->query("SELECT COUNT(*) FROM products WHERE inventory <= 5")->fetchColumn();
+$lowStock = $pdo->query("SELECT id, name, inventory, unit FROM products WHERE inventory <= 5 ORDER BY inventory ASC, id DESC LIMIT 5")->fetchAll();
 ?>
 
 <div class="container-fluid py-4">
@@ -200,6 +201,13 @@ $lowStock = $pdo->query("SELECT name, inventory, unit FROM products WHERE invent
                         </table>
                     </div>
                 </div>
+                <?php if($totalLowStock > count($lowStock)): ?>
+                <div class="card-footer bg-light border-0 text-center py-2">
+                    <a href="low_stock.php" data-loading class="text-danger fw-bold text-decoration-none small">
+                        Tampilkan Lebih Banyak (<?= number_format($totalLowStock - count($lowStock)) ?> produk lainnya) <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+                <?php endif; ?>
             </div>
         </div>
 
@@ -238,11 +246,18 @@ $lowStock = $pdo->query("SELECT name, inventory, unit FROM products WHERE invent
         <div class="col-12">
             <div class="card border-0 shadow-sm border-start border-4 border-danger">
                 <div class="card-header bg-white py-2 border-0 d-flex justify-content-between align-items-center">
-                    <h6 class="mb-0 fw-bold text-danger">
-                        <i class="bi bi-exclamation-triangle-fill me-2"></i> Perlu Restok / Stok Menipis (<= 5)
-                    </h6>
-                    <a href="products.php" class="btn btn-sm btn-light text-danger fw-bold border">
-                        Lihat Semua <i class="bi bi-arrow-right ms-1"></i>
+                    <div class="d-flex align-items-center gap-2">
+                        <h6 class="mb-0 fw-bold text-danger">
+                            <i class="bi bi-exclamation-triangle-fill me-2"></i> Perlu Restok / Stok Menipis (&lt;= 5)
+                        </h6>
+                        <?php if($totalLowStock > 0): ?>
+                            <span class="badge bg-danger bg-opacity-10 text-danger rounded-pill">
+                                <?= count($lowStock) ?> dari <?= number_format($totalLowStock) ?> produk
+                            </span>
+                        <?php endif; ?>
+                    </div>
+                    <a href="low_stock.php" data-loading class="btn btn-sm btn-light text-danger fw-bold border">
+                        Tampilkan Lebih Banyak <i class="bi bi-arrow-right ms-1"></i>
                     </a>
                 </div>
                 <div class="card-body p-0">
@@ -285,6 +300,13 @@ $lowStock = $pdo->query("SELECT name, inventory, unit FROM products WHERE invent
                         </table>
                     </div>
                 </div>
+                <?php if($totalLowStock > count($lowStock)): ?>
+                <div class="card-footer bg-light border-0 text-center py-2">
+                    <a href="low_stock.php" data-loading class="text-danger fw-bold text-decoration-none small">
+                        Tampilkan Lebih Banyak (<?= number_format($totalLowStock - count($lowStock)) ?> produk lainnya) <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+                <?php endif; ?>
             </div>
         </div>
     </div>

@@ -254,6 +254,12 @@ $isFullAccess = ($role === 'admin' || $role === 'owner');
             </li>
 
             <li class="nav-item">
+                <a class="nav-link <?= basename($_SERVER['PHP_SELF'])=='low_stock.php'?'active':'' ?>" href="low_stock.php">
+                    <i class="bi bi-exclamation-triangle-fill"></i> Stok Menipis
+                </a>
+            </li>
+
+            <li class="nav-item">
                 <a class="nav-link <?= basename($_SERVER['PHP_SELF'])=='stock_history.php'?'active':'' ?>" href="stock_history.php">
                     <i class="bi bi-clock-history"></i> Riwayat Stok
                 </a>

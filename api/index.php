@@ -20,6 +20,7 @@ $allowedRoutes = [
     'index.php',
     'login.php',
     'logout.php',
+    'low_stock.php',
     'pos.php',
     'print.php',
     'print_barcode.php',

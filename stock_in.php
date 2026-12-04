@@ -6,6 +6,7 @@ if(!isset($_SESSION['user'])){
 }
 
 /* 1. AMBIL DATA PRODUK (Untuk Dropdown Input) */
+$selectedProductId = (int)($_GET['product_id'] ?? 0);
 $products = $pdo->query("
   SELECT id, name, inventory, unit, cost 
   FROM products 
@@ -141,7 +142,8 @@ include 'partials/header.php';
                         <?php foreach($products as $p): ?>
                             <option value="<?= $p['id'] ?>" 
                                     data-unit="<?= $p['unit'] ?>" 
-                                    data-cost="<?= $p['cost'] ?>">
+                                    data-cost="<?= $p['cost'] ?>"
+                                    <?= $selectedProductId === (int)$p['id'] ? 'selected' : '' ?>>
                                 <?= $p['name'] ?> (Sisa: <?= $p['inventory'] ?>)
                             </option>
                         <?php endforeach ?>
@@ -301,6 +303,10 @@ include 'partials/header.php';
         unitDisplay.innerText = unit;
         costDisplay.value = new Intl.NumberFormat('id-ID').format(cost);
     });
+
+    if (productSelect.value) {
+        productSelect.dispatchEvent(new Event('change'));
+    }
 </script>
 
 <?php include 'partials/footer.php'; ?>
