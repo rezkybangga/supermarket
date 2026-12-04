@@ -7,7 +7,7 @@ $footerSettings = isset($pdo) && function_exists('getAppSettings')
   © <?= date('Y') ?> • <?= htmlspecialchars($footerSettings['app_name']) ?> — <strong><?= htmlspecialchars($footerSettings['sidebar_store_name']) ?></strong>
 </footer>
 
-</div></div></div>
+</main></div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <?php include __DIR__ . '/ui_feedback.php'; ?>
 </body>

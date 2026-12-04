@@ -43,31 +43,81 @@ $isFullAccess = ($role === 'admin' || $role === 'owner');
         letter-spacing: 0.5px;
     }
 
-    /* ===== SIDEBAR (LEFT) - NAVY STYLE ===== */
+    /* ===== APP SHELL & SIDEBAR (LEFT) - NAVY STYLE ===== */
+    .app-shell {
+        display: flex;
+        min-height: calc(100vh - 60px);
+        width: 100%;
+    }
+
     .sidebar { 
         background-color: #0f172a; 
         border-right: 1px solid #1e293b; 
         min-height: calc(100vh - 60px);
-        color: #94a3b8; 
+        color: #94a3b8;
+        width: 245px;
+        flex: 0 0 245px;
+        transition: width 0.24s ease, flex-basis 0.24s ease, padding 0.24s ease;
+        overflow-x: hidden;
+    }
+
+    .sidebar-top-bar {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 8px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid #1e293b;
+        border-radius: 10px;
+        padding: 10px 10px 10px 12px;
+        margin: 0 2px 12px;
+    }
+
+    .sidebar-toggle-btn {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid #334155;
+        color: #e2e8f0;
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    .sidebar-toggle-btn:hover {
+        background: #3b82f6;
+        border-color: #3b82f6;
+        color: #ffffff;
+    }
+    .sidebar-toggle-btn i {
+        transition: transform 0.24s ease;
+        font-size: 0.95rem;
     }
 
     /* Sidebar Links */
     .sidebar .nav-link { 
         color: #cbd5e1; 
-        padding: 10px 16px; 
+        padding: 10px 14px; 
         margin-bottom: 4px; 
         border-radius: 8px; 
         font-weight: 500; 
         transition: all 0.2s;
         display: flex;
         align-items: center;
+        white-space: nowrap;
     }
     
     .sidebar .nav-link i { 
-        width: 24px; 
+        width: 24px;
+        text-align: center;
+        flex-shrink: 0;
         font-size: 1.1rem; 
         color: #94a3b8; 
         transition: color 0.2s;
+        margin-right: 8px;
     }
 
     /* Hover Effect */
@@ -86,18 +136,16 @@ $isFullAccess = ($role === 'admin' || $role === 'owner');
     .sidebar .nav-link.active i { color: #fff; }
 
     /* Sidebar Store Header */
-    .sidebar-store-box {
-        background: rgba(255, 255, 255, 0.06);
-        border: 1px solid #1e293b;
-        border-radius: 10px;
-        padding: 12px 14px;
-        margin: 0 4px 12px;
+    .sidebar-store-info {
+        min-width: 0;
+        flex: 1;
     }
     .sidebar-store-name {
         color: #ffffff;
         font-weight: 800;
-        font-size: 0.95rem;
+        font-size: 0.92rem;
         line-height: 1.25;
+        word-break: break-word;
     }
     .sidebar-app-name {
         color: #60a5fa;
@@ -106,7 +154,7 @@ $isFullAccess = ($role === 'admin' || $role === 'owner');
     }
     .sidebar-store-addr {
         color: #94a3b8;
-        font-size: 0.72rem;
+        font-size: 0.71rem;
         margin-top: 4px;
         line-height: 1.3;
     }
@@ -118,14 +166,44 @@ $isFullAccess = ($role === 'admin' || $role === 'owner');
         letter-spacing: 1px;
         color: #64748b; 
         font-weight: 700;
-        margin-top: 1.5rem;
-        margin-bottom: 0.5rem;
-        padding-left: 1rem;
+        margin-top: 1.25rem;
+        margin-bottom: 0.45rem;
+        padding-left: 0.85rem;
+        white-space: nowrap;
+    }
+
+    /* ===== COLLAPSED SIDEBAR STATE ===== */
+    body.sidebar-collapsed .sidebar {
+        width: 72px;
+        flex: 0 0 72px;
+    }
+    body.sidebar-collapsed .sidebar-top-bar {
+        justify-content: center;
+        padding: 8px;
+    }
+    body.sidebar-collapsed .sidebar-store-info,
+    body.sidebar-collapsed .sidebar-label,
+    body.sidebar-collapsed .sidebar .nav-text {
+        display: none !important;
+    }
+    body.sidebar-collapsed .sidebar .nav-link {
+        justify-content: center;
+        padding: 11px 8px;
+    }
+    body.sidebar-collapsed .sidebar .nav-link i {
+        margin-right: 0;
+        width: auto;
+        font-size: 1.2rem;
+    }
+    body.sidebar-collapsed .sidebar-toggle-btn i {
+        transform: rotate(180deg);
     }
 
     /* ===== MAIN CONTENT ===== */
     .main-content { 
-        padding: 25px; 
+        padding: 25px;
+        flex: 1 1 auto;
+        min-width: 0;
     }
 
     /* ===== UTILS ===== */
@@ -148,6 +226,13 @@ $isFullAccess = ($role === 'admin' || $role === 'owner');
 </head>
 
 <body>
+<script>
+  try {
+    if (localStorage.getItem('pos_sidebar_collapsed') === '1') {
+      document.body.classList.add('sidebar-collapsed');
+    }
+  } catch (e) {}
+</script>
 
 <nav class="navbar navbar-expand-lg sticky-top">
   <div class="container-fluid px-4">
@@ -181,20 +266,28 @@ $isFullAccess = ($role === 'admin' || $role === 'owner');
   </div>
 </nav>
 
-<div class="container-fluid">
-  <div class="row">
+<div class="app-shell">
 
-    <div class="col-md-2 sidebar d-none d-md-block py-3">
-      <div class="sidebar-store-box">
-        <div class="sidebar-store-name">
-          <i class="bi bi-shop me-1 text-primary"></i> <?= htmlspecialchars($appSettings['sidebar_store_name']) ?>
-        </div>
-        <div class="sidebar-app-name mt-1"><?= htmlspecialchars($appSettings['app_name']) ?></div>
-        <?php if(!empty($appSettings['store_address'])): ?>
-          <div class="sidebar-store-addr">
-            <i class="bi bi-geo-alt me-1"></i><?= htmlspecialchars($appSettings['store_address']) ?>
+    <aside id="appSidebar" class="sidebar d-none d-md-flex flex-column py-3 px-2">
+      <div class="sidebar-top-bar">
+        <div class="sidebar-store-info">
+          <div class="sidebar-store-name">
+            <i class="bi bi-shop me-1 text-primary"></i> <?= htmlspecialchars($appSettings['sidebar_store_name']) ?>
           </div>
-        <?php endif; ?>
+          <div class="sidebar-app-name mt-1"><?= htmlspecialchars($appSettings['app_name']) ?></div>
+          <?php if(!empty($appSettings['store_address'])): ?>
+            <div class="sidebar-store-addr">
+              <i class="bi bi-geo-alt me-1"></i><?= htmlspecialchars($appSettings['store_address']) ?>
+            </div>
+          <?php endif; ?>
+        </div>
+        <button type="button"
+                id="sidebarToggleBtn"
+                class="sidebar-toggle-btn"
+                title="Kecilkan / Besarkan Sidebar"
+                aria-label="Toggle Sidebar">
+          <i class="bi bi-chevron-double-left"></i>
+        </button>
       </div>
       <ul class="nav flex-column">
         
@@ -202,38 +295,38 @@ $isFullAccess = ($role === 'admin' || $role === 'owner');
             <div class="sidebar-label">Main Menu</div>
             
             <li class="nav-item">
-                <a class="nav-link <?= basename($_SERVER['PHP_SELF'])=='index.php'?'active':'' ?>" href="index.php">
-                    <i class="bi bi-grid-1x2-fill"></i> Dashboard
+                <a class="nav-link <?= basename($_SERVER['PHP_SELF'])=='index.php'?'active':'' ?>" href="index.php" title="Dashboard">
+                    <i class="bi bi-grid-1x2-fill"></i><span class="nav-text">Dashboard</span>
                 </a>
             </li>
 
             <li class="nav-item">
-                <a class="nav-link <?= basename($_SERVER['PHP_SELF'])=='users.php'?'active':'' ?>" href="users.php">
-                    <i class="bi bi-people-fill"></i> Users
+                <a class="nav-link <?= basename($_SERVER['PHP_SELF'])=='users.php'?'active':'' ?>" href="users.php" title="Users">
+                    <i class="bi bi-people-fill"></i><span class="nav-text">Users</span>
                 </a>
             </li>
 
             <li class="nav-item">
-                <a class="nav-link <?= basename($_SERVER['PHP_SELF'])=='customers.php'?'active':'' ?>" href="customers.php">
-                    <i class="bi bi-person-badge-fill"></i> Pelanggan
+                <a class="nav-link <?= basename($_SERVER['PHP_SELF'])=='customers.php'?'active':'' ?>" href="customers.php" title="Pelanggan">
+                    <i class="bi bi-person-badge-fill"></i><span class="nav-text">Pelanggan</span>
                 </a>
             </li>
 
             <li class="nav-item">
-                <a class="nav-link <?= basename($_SERVER['PHP_SELF'])=='categories.php'?'active':'' ?>" href="categories.php">
-                    <i class="bi bi-tags-fill"></i> Kategori
+                <a class="nav-link <?= basename($_SERVER['PHP_SELF'])=='categories.php'?'active':'' ?>" href="categories.php" title="Kategori">
+                    <i class="bi bi-tags-fill"></i><span class="nav-text">Kategori</span>
                 </a>
             </li>
 
             <li class="nav-item">
-                <a class="nav-link <?= basename($_SERVER['PHP_SELF'])=='products.php'?'active':'' ?>" href="products.php">
-                    <i class="bi bi-box-seam-fill"></i> Produk
+                <a class="nav-link <?= basename($_SERVER['PHP_SELF'])=='products.php'?'active':'' ?>" href="products.php" title="Produk">
+                    <i class="bi bi-box-seam-fill"></i><span class="nav-text">Produk</span>
                 </a>
             </li>
 
             <li class="nav-item">
-                <a class="nav-link <?= in_array(basename($_SERVER['PHP_SELF']), ['barcode_manager.php','print_barcode.php']) ? 'active' : '' ?>" href="barcode_manager.php">
-                    <i class="bi bi-upc-scan"></i> Barcode
+                <a class="nav-link <?= in_array(basename($_SERVER['PHP_SELF']), ['barcode_manager.php','print_barcode.php']) ? 'active' : '' ?>" href="barcode_manager.php" title="Barcode">
+                    <i class="bi bi-upc-scan"></i><span class="nav-text">Barcode</span>
                 </a>
             </li>
         <?php endif; ?>
@@ -241,57 +334,57 @@ $isFullAccess = ($role === 'admin' || $role === 'owner');
         <div class="sidebar-label">Transaksi</div>
 
         <li class="nav-item">
-            <a class="nav-link <?= in_array(basename($_SERVER['PHP_SELF']), ['pos.php','kasir.php']) ? 'active' : '' ?>" href="pos.php">
-                <i class="bi bi-cart4"></i> Kasir / POS
+            <a class="nav-link <?= in_array(basename($_SERVER['PHP_SELF']), ['pos.php','kasir.php']) ? 'active' : '' ?>" href="pos.php" title="Kasir / POS">
+                <i class="bi bi-cart4"></i><span class="nav-text">Kasir / POS</span>
             </a>
         </li>
 
         <?php if($isFullAccess): ?>
             <li class="nav-item">
-                <a class="nav-link <?= basename($_SERVER['PHP_SELF'])=='stock_in.php'?'active':'' ?>" href="stock_in.php">
-                    <i class="bi bi-box-arrow-in-down"></i> Stok Masuk
+                <a class="nav-link <?= basename($_SERVER['PHP_SELF'])=='stock_in.php'?'active':'' ?>" href="stock_in.php" title="Stok Masuk">
+                    <i class="bi bi-box-arrow-in-down"></i><span class="nav-text">Stok Masuk</span>
                 </a>
             </li>
 
             <li class="nav-item">
-                <a class="nav-link <?= basename($_SERVER['PHP_SELF'])=='low_stock.php'?'active':'' ?>" href="low_stock.php">
-                    <i class="bi bi-exclamation-triangle-fill"></i> Stok Menipis
+                <a class="nav-link <?= basename($_SERVER['PHP_SELF'])=='low_stock.php'?'active':'' ?>" href="low_stock.php" title="Stok Menipis">
+                    <i class="bi bi-exclamation-triangle-fill"></i><span class="nav-text">Stok Menipis</span>
                 </a>
             </li>
 
             <li class="nav-item">
-                <a class="nav-link <?= basename($_SERVER['PHP_SELF'])=='stock_history.php'?'active':'' ?>" href="stock_history.php">
-                    <i class="bi bi-clock-history"></i> Riwayat Stok
+                <a class="nav-link <?= basename($_SERVER['PHP_SELF'])=='stock_history.php'?'active':'' ?>" href="stock_history.php" title="Riwayat Stok">
+                    <i class="bi bi-clock-history"></i><span class="nav-text">Riwayat Stok</span>
                 </a>
             </li>
 
             <div class="sidebar-label">Laporan</div>
 
             <li class="nav-item">
-                <a class="nav-link <?= basename($_SERVER['PHP_SELF'])=='reports.php'?'active':'' ?>" href="reports.php">
-                    <i class="bi bi-file-earmark-bar-graph-fill"></i> Laporan
+                <a class="nav-link <?= basename($_SERVER['PHP_SELF'])=='reports.php'?'active':'' ?>" href="reports.php" title="Laporan">
+                    <i class="bi bi-file-earmark-bar-graph-fill"></i><span class="nav-text">Laporan</span>
                 </a>
             </li>
 
             <li class="nav-item">
-                <a class="nav-link <?= basename($_SERVER['PHP_SELF'])=='reset_data.php'?'active':'' ?>" href="reset_data.php">
-                    <i class="bi bi-arrow-counterclockwise"></i> Reset Data
+                <a class="nav-link <?= basename($_SERVER['PHP_SELF'])=='reset_data.php'?'active':'' ?>" href="reset_data.php" title="Reset Data">
+                    <i class="bi bi-arrow-counterclockwise"></i><span class="nav-text">Reset Data</span>
                 </a>
             </li>
 
             <div class="sidebar-label">Sistem</div>
 
             <li class="nav-item">
-                <a class="nav-link <?= basename($_SERVER['PHP_SELF'])=='settings.php'?'active':'' ?>" href="settings.php">
-                    <i class="bi bi-gear-fill"></i> Pengaturan
+                <a class="nav-link <?= basename($_SERVER['PHP_SELF'])=='settings.php'?'active':'' ?>" href="settings.php" title="Pengaturan">
+                    <i class="bi bi-gear-fill"></i><span class="nav-text">Pengaturan</span>
                 </a>
             </li>
         <?php endif; ?>
 
       </ul>
-    </div>
+    </aside>
 
-    <div class="col-md-10 main-content">
+    <main class="main-content">
 
     <script>
     function updateClock() {
@@ -304,4 +397,23 @@ $isFullAccess = ($role === 'admin' || $role === 'owner');
     
     setInterval(updateClock, 1000);
     updateClock();
+
+    (function () {
+        const toggleBtn = document.getElementById('sidebarToggleBtn');
+        if (!toggleBtn) return;
+
+        function syncToggleTitle() {
+            const collapsed = document.body.classList.contains('sidebar-collapsed');
+            toggleBtn.title = collapsed ? 'Besarkan Sidebar' : 'Kecilkan Sidebar';
+        }
+
+        syncToggleTitle();
+        toggleBtn.addEventListener('click', function () {
+            const collapsed = document.body.classList.toggle('sidebar-collapsed');
+            try {
+                localStorage.setItem('pos_sidebar_collapsed', collapsed ? '1' : '0');
+            } catch (e) {}
+            syncToggleTitle();
+        });
+    })();
     </script>
