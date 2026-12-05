@@ -72,12 +72,13 @@ if (isset($_POST['login'])) {
 
 <style>
     body { 
-        background-color: #f3f4f6; 
+        background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
         min-height: 100vh; 
         display: flex; 
         align-items: center; 
         justify-content: center; 
-        font-family: 'Nunito', sans-serif; 
+        font-family: 'Nunito', sans-serif;
+        padding: 16px;
     }
     
     .login-box { 
@@ -87,62 +88,171 @@ if (isset($_POST['login'])) {
         border-radius: 16px; 
         padding: 40px 30px; 
         box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        animation: loginBoxIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
     /* Logo Container Style */
     .logo-container {
         display: flex;
         justify-content: center;
-        margin-bottom: 25px;
+        margin-bottom: 22px;
     }
     
     .logo-circle {
         width: 80px;
         height: 80px;
-        background-color: rgba(15, 23, 42, 0.05); /* Navy transparan */
+        background: linear-gradient(135deg, rgba(15, 23, 42, 0.06), rgba(37, 99, 235, 0.12));
         border-radius: 50%;
         display: flex;
         align-items: center;
         justify-content: center;
-        color: #0f172a; /* Warna Navy */
+        color: #0f172a;
         font-size: 2.5rem;
+        animation: logoFloat 3.4s ease-in-out infinite;
+        transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+    }
+    .logo-circle:hover {
+        transform: scale(1.08) rotate(-4deg);
+        box-shadow: 0 8px 20px rgba(37, 99, 235, 0.18);
+    }
+
+    /* Animasi Tulisan Nama Toko */
+    .store-title {
+        font-weight: 800;
+        letter-spacing: 0.6px;
+        background: linear-gradient(110deg, #0f172a 20%, #2563eb 45%, #38bdf8 50%, #2563eb 55%, #0f172a 80%);
+        background-size: 220% auto;
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        animation: storeShimmer 4.2s linear infinite, storePulse 3.4s ease-in-out infinite;
+        display: inline-block;
+        transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        cursor: default;
+    }
+    .store-title:hover,
+    .store-title.is-touched {
+        transform: scale(1.05) translateY(-2px);
+    }
+
+    /* Animasi Kolom Input saat Disentuh / Hover / Fokus */
+    .input-group-animated {
+        border-radius: 10px;
+        transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+    }
+    .input-group-animated:hover,
+    .input-group-animated:focus-within,
+    .input-group-animated.is-touched {
+        transform: translateY(-3px) scale(1.015);
+        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
     }
 
     .form-control { 
         height: 45px; 
-        border-radius: 8px;
+        border-radius: 0 10px 10px 0 !important;
         border: 1px solid #e5e7eb;
         background-color: #f9fafb;
+        transition: border-color 0.2s ease, background-color 0.2s ease;
     }
     
     .form-control:focus {
-        border-color: #0f172a;
-        box-shadow: 0 0 0 4px rgba(15, 23, 42, 0.1);
+        border-color: #2563eb;
+        box-shadow: none;
         background-color: #fff;
-    }
-
-    .btn-login { 
-        background-color: #0f172a; /* Navy Color */
-        border-color: #0f172a;
-        color: #fff; 
-        height: 45px; 
-        font-weight: 700; 
-        border-radius: 8px;
-        transition: all 0.2s;
-        letter-spacing: 0.5px;
-    }
-    
-    .btn-login:hover { 
-        background-color: #1e293b; 
-        border-color: #1e293b;
-        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-        color: #fff;
     }
 
     .input-group-text {
         background-color: #f9fafb;
         border: 1px solid #e5e7eb;
         border-right: none;
+        border-radius: 10px 0 0 10px !important;
+        transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+    }
+    .input-group-text i {
+        transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s ease;
+    }
+    .input-group-animated:hover .input-group-text,
+    .input-group-animated:focus-within .input-group-text,
+    .input-group-animated.is-touched .input-group-text {
+        border-color: #2563eb;
+        background-color: #fff;
+    }
+    .input-group-animated:hover .form-control,
+    .input-group-animated:focus-within .form-control,
+    .input-group-animated.is-touched .form-control {
+        border-color: #2563eb;
+    }
+    .input-group-animated:hover .input-group-text i,
+    .input-group-animated:focus-within .input-group-text i,
+    .input-group-animated.is-touched .input-group-text i {
+        color: #2563eb !important;
+        transform: scale(1.18);
+    }
+
+    /* Animasi Tombol Login */
+    .btn-login { 
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        border-color: #0f172a;
+        color: #fff; 
+        height: 46px; 
+        font-weight: 700; 
+        border-radius: 10px;
+        transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease, background 0.25s ease;
+        letter-spacing: 0.5px;
+    }
+    .btn-login::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -75%;
+        width: 50%;
+        height: 100%;
+        background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+        transform: skewX(-20deg);
+        transition: left 0.55s ease;
+    }
+    .btn-login:hover,
+    .btn-login.is-touched { 
+        background: linear-gradient(135deg, #1e293b 0%, #2563eb 100%);
+        border-color: #1e293b;
+        box-shadow: 0 10px 22px rgba(15, 23, 42, 0.25);
+        color: #fff;
+        transform: translateY(-3px) scale(1.02);
+    }
+    .btn-login:hover::after,
+    .btn-login.is-touched::after {
+        left: 130%;
+    }
+    .btn-login:active {
+        transform: translateY(0) scale(0.98);
+        box-shadow: 0 4px 10px rgba(15, 23, 42, 0.2);
+    }
+    .btn-login i {
+        display: inline-block;
+        transition: transform 0.25s ease;
+    }
+    .btn-login:hover i,
+    .btn-login.is-touched i {
+        transform: translateX(4px);
+    }
+
+    @keyframes loginBoxIn {
+        from { opacity: 0; transform: translateY(18px) scale(0.98); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes logoFloat {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-5px); }
+    }
+    @keyframes storeShimmer {
+        0% { background-position: 0% center; }
+        100% { background-position: 220% center; }
+    }
+    @keyframes storePulse {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-2px); }
     }
 </style>
 </head>
@@ -158,7 +268,7 @@ if (isset($_POST['login'])) {
     </div>
 
     <div class="text-center mb-4">
-        <h4 class="fw-bolder text-dark mb-1"><?= htmlspecialchars($appSettings['login_store_name']) ?></h4>
+        <h4 class="store-title mb-1"><?= htmlspecialchars($appSettings['login_store_name']) ?></h4>
         <small class="text-muted d-block"><?= htmlspecialchars($appSettings['app_name']) ?></small>
         <?php if (!empty($appSettings['store_address'])): ?>
             <small class="text-secondary d-block mt-1" style="font-size: 0.78rem;">
@@ -177,7 +287,7 @@ if (isset($_POST['login'])) {
     <form method="post" data-loading-text="Memverifikasi login...">
         <div class="mb-3">
             <label class="form-label text-secondary small fw-bold ms-1">Username</label>
-            <div class="input-group">
+            <div class="input-group input-group-animated">
                 <span class="input-group-text rounded-start-2"><i class="bi bi-person text-muted"></i></span>
                 <input class="form-control border-start-0 ps-2" name="username" required autofocus placeholder="Masukkan username">
             </div>
@@ -185,7 +295,7 @@ if (isset($_POST['login'])) {
 
         <div class="mb-4">
             <label class="form-label text-secondary small fw-bold ms-1">Password</label>
-            <div class="input-group">
+            <div class="input-group input-group-animated">
                 <span class="input-group-text rounded-start-2"><i class="bi bi-lock text-muted"></i></span>
                 <input type="password" class="form-control border-start-0 ps-2" name="password" required placeholder="Masukkan password">
             </div>
@@ -206,5 +316,15 @@ if (isset($_POST['login'])) {
 </div>
 
 <?php include 'partials/ui_feedback.php'; ?>
+<script>
+  document.querySelectorAll('.input-group-animated, .btn-login, .store-title').forEach(function (el) {
+    el.addEventListener('touchstart', function () {
+      el.classList.add('is-touched');
+    }, { passive: true });
+    el.addEventListener('touchend', function () {
+      setTimeout(function () { el.classList.remove('is-touched'); }, 350);
+    }, { passive: true });
+  });
+</script>
 </body>
 </html>
