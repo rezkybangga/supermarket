@@ -108,24 +108,27 @@ if (isset($_POST['login'])) {
         justify-content: center;
         color: #0f172a;
         font-size: 2.5rem;
+        overflow: hidden;
         animation: logoFloat 3.4s ease-in-out infinite;
         transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
     }
-    .logo-circle:hover {
+    .logo-circle:hover,
+    .logo-circle.is-touched {
         transform: scale(1.08) rotate(-4deg);
         box-shadow: 0 8px 20px rgba(37, 99, 235, 0.18);
     }
 
-    /* Animasi Tulisan Nama Toko */
+    /* Animasi Tulisan Nama Toko (Mengetik dari Awal) */
     .store-title {
         font-weight: 800;
         letter-spacing: 0.6px;
+        min-height: 1.4em;
         background: linear-gradient(110deg, #0f172a 20%, #2563eb 45%, #38bdf8 50%, #2563eb 55%, #0f172a 80%);
         background-size: 220% auto;
         -webkit-background-clip: text;
         background-clip: text;
         color: transparent;
-        animation: storeShimmer 4.2s linear infinite, storePulse 3.4s ease-in-out infinite;
+        animation: storeShimmer 4.2s linear infinite;
         display: inline-block;
         transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
         cursor: default;
@@ -133,6 +136,17 @@ if (isset($_POST['login'])) {
     .store-title:hover,
     .store-title.is-touched {
         transform: scale(1.05) translateY(-2px);
+    }
+    .typing-cursor {
+        display: inline-block;
+        margin-left: 2px;
+        color: #2563eb;
+        font-weight: 700;
+        animation: cursorBlink 0.75s step-end infinite;
+    }
+    @keyframes cursorBlink {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0; }
     }
 
     /* Animasi Kolom Input saat Disentuh / Hover / Fokus */
@@ -263,12 +277,12 @@ if (isset($_POST['login'])) {
     
     <div class="logo-container">
         <div class="logo-circle">
-            <i class="bi bi-shop-window"></i>
+            <?= renderStoreLogoHtml($appSettings) ?>
         </div>
     </div>
 
     <div class="text-center mb-4">
-        <h4 class="store-title mb-1"><?= htmlspecialchars($appSettings['login_store_name']) ?></h4>
+        <h4 class="store-title mb-1"><span id="storeTypingText" data-text="<?= htmlspecialchars($appSettings['login_store_name'], ENT_QUOTES) ?>"><?= htmlspecialchars($appSettings['login_store_name']) ?></span><span class="typing-cursor" aria-hidden="true">|</span></h4>
         <small class="text-muted d-block"><?= htmlspecialchars($appSettings['app_name']) ?></small>
         <?php if (!empty($appSettings['store_address'])): ?>
             <small class="text-secondary d-block mt-1" style="font-size: 0.78rem;">
@@ -289,7 +303,7 @@ if (isset($_POST['login'])) {
             <label class="form-label text-secondary small fw-bold ms-1">Username</label>
             <div class="input-group input-group-animated">
                 <span class="input-group-text rounded-start-2"><i class="bi bi-person text-muted"></i></span>
-                <input class="form-control border-start-0 ps-2" name="username" required autofocus placeholder="Masukkan username">
+                <input id="loginUsername" class="form-control border-start-0 ps-2" name="username" required autofocus placeholder="Masukkan username" data-placeholder-text="Masukkan username">
             </div>
         </div>
 
@@ -297,7 +311,7 @@ if (isset($_POST['login'])) {
             <label class="form-label text-secondary small fw-bold ms-1">Password</label>
             <div class="input-group input-group-animated">
                 <span class="input-group-text rounded-start-2"><i class="bi bi-lock text-muted"></i></span>
-                <input type="password" class="form-control border-start-0 ps-2" name="password" required placeholder="Masukkan password">
+                <input id="loginPassword" type="password" class="form-control border-start-0 ps-2" name="password" required placeholder="Masukkan password" data-placeholder-text="Masukkan password">
             </div>
         </div>
 
@@ -317,7 +331,7 @@ if (isset($_POST['login'])) {
 
 <?php include 'partials/ui_feedback.php'; ?>
 <script>
-  document.querySelectorAll('.input-group-animated, .btn-login, .store-title').forEach(function (el) {
+  document.querySelectorAll('.input-group-animated, .btn-login, .store-title, .logo-circle').forEach(function (el) {
     el.addEventListener('touchstart', function () {
       el.classList.add('is-touched');
     }, { passive: true });
@@ -325,6 +339,63 @@ if (isset($_POST['login'])) {
       setTimeout(function () { el.classList.remove('is-touched'); }, 350);
     }, { passive: true });
   });
+
+  // Animasi mengetik dari awal pada nama toko
+  (function () {
+    var titleEl = document.getElementById('storeTypingText');
+    if (!titleEl) return;
+    var fullText = titleEl.getAttribute('data-text') || titleEl.textContent || '';
+    var idx = 0;
+
+    function runTitleTypewriter() {
+      titleEl.textContent = fullText.slice(0, idx);
+      if (idx < fullText.length) {
+        idx++;
+        setTimeout(runTitleTypewriter, 70);
+      } else {
+        setTimeout(function () {
+          idx = 0;
+          runTitleTypewriter();
+        }, 2800);
+      }
+    }
+
+    titleEl.textContent = '';
+    setTimeout(runTitleTypewriter, 200);
+  })();
+
+  // Animasi mengetik dari awal pada placeholder kolom username & password
+  (function () {
+    function startPlaceholderTypewriter(inputId, initialDelay, speedMs) {
+      var input = document.getElementById(inputId);
+      if (!input) return;
+      var fullText = input.getAttribute('data-placeholder-text') || input.placeholder || '';
+      var idx = 0;
+
+      function tick() {
+        if (input.value.length > 0) {
+          setTimeout(tick, 400);
+          return;
+        }
+        input.setAttribute('placeholder', fullText.slice(0, idx));
+        if (idx < fullText.length) {
+          idx++;
+          setTimeout(tick, speedMs);
+        } else {
+          setTimeout(function () {
+            idx = 0;
+            tick();
+          }, 2600);
+        }
+      }
+
+      input.setAttribute('placeholder', '');
+      setTimeout(tick, initialDelay);
+    }
+
+    startPlaceholderTypewriter('loginUsername', 250, 75);
+    startPlaceholderTypewriter('loginPassword', 550, 75);
+  })();
 </script>
 </body>
 </html>

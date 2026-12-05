@@ -238,7 +238,7 @@ $isFullAccess = ($role === 'admin' || $role === 'owner');
   <div class="container-fluid px-4">
     
     <a class="navbar-brand d-flex align-items-center gap-2" href="index.php">
-        <i class="bi bi-box-seam-fill text-primary"></i> 
+        <?= renderStoreLogoHtml($appSettings, 'width: 24px; height: 24px; object-fit: cover; border-radius: 50%;', 'text-primary') ?>
         <span class="text-white"><?= htmlspecialchars($appSettings['sidebar_store_name']) ?></span>
         <small class="text-secondary fw-normal d-none d-lg-inline" style="font-size: 0.72rem;">• <?= htmlspecialchars($appSettings['app_name']) ?></small>
     </a>
@@ -271,8 +271,9 @@ $isFullAccess = ($role === 'admin' || $role === 'owner');
     <aside id="appSidebar" class="sidebar d-none d-md-flex flex-column py-3 px-2">
       <div class="sidebar-top-bar">
         <div class="sidebar-store-info">
-          <div class="sidebar-store-name">
-            <i class="bi bi-shop me-1 text-primary"></i> <?= htmlspecialchars($appSettings['sidebar_store_name']) ?>
+          <div class="sidebar-store-name d-flex align-items-center gap-1">
+            <?= renderStoreLogoHtml($appSettings, 'width: 18px; height: 18px; object-fit: cover; border-radius: 50%; flex-shrink: 0;', 'text-primary') ?>
+            <span><?= htmlspecialchars($appSettings['sidebar_store_name']) ?></span>
           </div>
           <div class="sidebar-app-name mt-1"><?= htmlspecialchars($appSettings['app_name']) ?></div>
           <?php if(!empty($appSettings['store_address'])): ?>
